@@ -9,12 +9,14 @@ import {
 import { TOYS, TOY_INDEX, getToy, surpriseToy } from '../../data/toys';
 import type { SettingValues, ToyModule } from '../../types';
 import {
+  completeChallenge,
   getApp,
   recordPlay,
   saveToySettings,
   toggleFavorite,
   useApp,
 } from '../../stores/appStore';
+import { dailyChallenge } from '../../data/challenges';
 import { getAudioState, setAudio, subscribeAudio } from '../../engines/audio';
 import { useSyncExternalStore } from 'react';
 import { navigate } from '../../app/router';
@@ -118,6 +120,9 @@ export default function ToyPlayer({ toyId }: { toyId: string }) {
         clearTimeout(celebrationTimer.current);
         setCelebration(msg);
         celebrationTimer.current = window.setTimeout(() => setCelebration(null), 1900);
+        // A success inside today's challenge toy counts as completing it.
+        const daily = dailyChallenge();
+        if (daily.toyId === toyId) completeChallenge(daily.id);
       },
       onCaption: (text: string) => {
         if (!getApp().captions) return;
